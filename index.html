@@ -249,6 +249,14 @@
     }
     .btn-hamburger:active { transform: scale(0.95); }
 
+    /* ===== TABLET: sidebar bisa disembunyikan / ditampilkan lewat tombol ☰ di header (pilihan diingat di perangkat) ===== */
+    @media (min-width: 769px) and (max-width: 1199px), (min-width: 1200px) and (max-width: 1400px) and (pointer: coarse) {
+      .btn-hamburger { display: inline-flex; }
+      .btn-close-sidebar { display: inline-flex; }
+      .sidebar { transition: margin-left 0.3s ease-in-out, visibility 0s; }
+      .app-layout.sidebar-collapsed .sidebar { margin-left: -270px; visibility: hidden; transition: margin-left 0.3s ease-in-out, visibility 0s 0.3s; }
+    }
+
     .content-body { padding: 2rem; }
 
     /* CARDS & UI COMPONENTS */
@@ -699,7 +707,7 @@
             <span id="btnSpinner" class="spinner-border spinner-border-sm d-none me-1" role="status"></span> Masuk Kelas
           </button>
         </form>
-        <a href="https://fansensei12.github.io/Ruang-Karakter/tracking.html" target="_self" class="btn-tracking">
+        <a href="https://fansensei12.github.io/LMSpendidikanpancasila/tracking.html" target="_self" class="btn-tracking">
           <i class="fa-solid fa-chart-line"></i> Tracking Tugas
         </a>
       </div>
@@ -714,7 +722,7 @@
 
     <aside id="appSidebar" class="sidebar">
       <div class="sidebar-brand">
-        <button class="btn-close-sidebar" onclick="closeSidebar()" title="Tutup Menu">
+        <button class="btn-close-sidebar" onclick="hideSidebarBtn()" title="Tutup Menu">
           <i class="fa-solid fa-xmark"></i>
         </button>
         <h5 class="fw-bold mb-0 text-warning"><i class="fa-solid fa-shield-halved me-2"></i>Pancasila LMS</h5>
@@ -817,7 +825,7 @@
           </a>
         </li>
         <li>
-          <a href="https://fansensei12.github.io/Ruang-Karakter/tracking.html" target="_self" class="nav-link nav-link-tracking">
+          <a href="https://fansensei12.github.io/LMSpendidikanpancasila/tracking.html" target="_self" class="nav-link nav-link-tracking">
             <i class="fa-solid fa-chart-line"></i> Tracking Tugas
           </a>
         </li>
@@ -877,7 +885,7 @@
         
         <!-- ==================== TAMPILAN 1: RUANG KELAS (MATERI & TUGAS) ==================== -->
         <div id="kelasViewSection">
-          <a href="https://fansensei12.github.io/Ruang-Karakter/tracking.html" target="_self" id="trackingCard" class="tracking-card mb-4 d-none">
+          <a href="https://fansensei12.github.io/LMSpendidikanpancasila/tracking.html" target="_self" id="trackingCard" class="tracking-card mb-4 d-none">
             <span class="tracking-card-icon"><i class="fa-solid fa-chart-line"></i></span>
             <span class="tracking-card-text">
               <b>Tracking Tugas</b>
@@ -1176,7 +1184,7 @@
         <div id="nilaiSayaSection" class="d-none">
           <div class="row g-3 mb-3">
             <div class="col-md-4"><div class="stat-box shadow-sm"><div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-list-check"></i></div><div><div class="text-muted small fw-semibold">Jumlah Penilaian</div><h4 class="fw-bold mb-0 text-dark" id="nilaiCount">0</h4></div></div></div>
-            <div class="col-md-4"><div class="stat-box shadow-sm"><div class="stat-icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-chart-line"></i></div><div><div class="text-muted small fw-semibold">Rata-rata Nilai</div><h4 class="fw-bold mb-0 text-success" id="nilaiAvg">-</h4></div></div></div>
+            <div class="col-md-4"><div class="stat-box shadow-sm"><div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="fa-solid fa-arrow-trend-down"></i></div><div><div class="text-muted small fw-semibold">Nilai Terendah</div><h4 class="fw-bold mb-0 text-danger" id="nilaiMin">-</h4></div></div></div>
             <div class="col-md-4"><div class="stat-box shadow-sm"><div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-trophy"></i></div><div><div class="text-muted small fw-semibold">Nilai Tertinggi</div><h4 class="fw-bold mb-0 text-dark" id="nilaiMax">-</h4></div></div></div>
           </div>
           <div class="card card-item border-top border-success border-4 p-3 p-md-4">
@@ -1328,6 +1336,10 @@
           </div>
           <div class="alert alert-info small py-2"><i class="fa-solid fa-circle-info me-1"></i> Masukkan <b>token</b> yang diberikan guru saat pembelajaran, lalu klik <b>Hadir</b>.</div>
           <div id="absenAktifList"></div>
+          <div class="card card-item mt-3"><div class="card-body">
+            <h6 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Persentase Kehadiran Saya</h6>
+            <div id="absenPersenBox"><div class="text-muted small"><span class="spinner-border spinner-border-sm me-2"></span>Menghitung persentase...</div></div>
+          </div></div>
           <div class="card card-item mt-3"><div class="card-body">
             <h6 class="fw-bold mb-3">Riwayat Kehadiran Saya</h6>
             <div class="table-responsive"><table class="table table-sm align-middle mb-0">
@@ -1864,7 +1876,7 @@
 
     // Fungsi Helper Pemanggil API Google Apps Script (Bebas Blokir CORS di GitHub Pages)
     // Aksi yang aman diulang otomatis saat server sibuk (submitAbsen aman: server menolak absen ganda)
-    const RETRY_ACTIONS = ['getPresensiNilai','getLmsData','getPengumuman','getNilaiSaya','getSesiAbsenAktif','submitAbsen','getSesiAbsenAdmin','getAbsenDetail','getSiswaList','getNilaiAdmin','getRekapTugasData','getRekapPresensi'];
+    const RETRY_ACTIONS = ['getPresensiNilai','getLmsData','getPengumuman','getNilaiSaya','getSesiAbsenAktif','submitAbsen','getSesiAbsenAdmin','getAbsenDetail','getSiswaList','getNilaiAdmin','getRekapTugasData','getRekapPresensi','getPresensiPersen'];
     const SERVER_BUSY_MSG = 'Server tidak dapat merespons saat ini. Kemungkinan banyak siswa mengakses bersamaan. Tunggu beberapa detik, lalu coba lagi.';
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1955,9 +1967,51 @@
       }
     });
 
+    // ===== Sidebar: HP = panel geser + latar gelap; TABLET = berdampingan dengan konten, bisa disembunyikan / ditampilkan =====
+    const SIDEBAR_PREF_KEY = 'lms_sidebar_collapsed';
+    const TABLET_MQ = '(min-width: 769px) and (max-width: 1199px), (min-width: 1200px) and (max-width: 1400px) and (pointer: coarse)';
+    function isTabletLayout() { try { return window.matchMedia(TABLET_MQ).matches; } catch (e) { return false; } }
+    function getSidebarPref() { try { return localStorage.getItem(SIDEBAR_PREF_KEY); } catch (e) { return null; } }
+    function syncHamburger() {
+      const layout = document.getElementById('dashboardSection');
+      const tersembunyi = !!layout && layout.classList.contains('sidebar-collapsed') && isTabletLayout();
+      document.querySelectorAll('.btn-hamburger').forEach(function (b) {
+        if (isTabletLayout()) {
+          b.setAttribute('aria-expanded', tersembunyi ? 'false' : 'true');
+          b.title = tersembunyi ? 'Tampilkan Menu' : 'Sembunyikan Menu';
+        } else { b.removeAttribute('aria-expanded'); b.title = 'Buka Menu Navigasi'; }
+      });
+    }
+    // Pilihan pengguna (disimpan). Tanpa pilihan: tablet potret (<1024px) awalnya tersembunyi, tablet lanskap awalnya tampil.
+    function setSidebarCollapsed(collapsed) {
+      const layout = document.getElementById('dashboardSection');
+      if (!layout) return;
+      layout.classList.toggle('sidebar-collapsed', collapsed);
+      try { localStorage.setItem(SIDEBAR_PREF_KEY, collapsed ? '1' : '0'); } catch (e) {}
+      syncHamburger();
+    }
+    function applySidebarPref() {
+      const layout = document.getElementById('dashboardSection');
+      if (!layout) return;
+      const pref = getSidebarPref();
+      layout.classList.toggle('sidebar-collapsed', pref === '1' || (pref === null && window.innerWidth < 1024));
+      syncHamburger();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applySidebarPref); else applySidebarPref();
+    window.addEventListener('resize', applySidebarPref);
+
     function toggleSidebar() {
+      if (isTabletLayout()) {
+        const layout = document.getElementById('dashboardSection');
+        setSidebarCollapsed(!layout.classList.contains('sidebar-collapsed'));
+        return;
+      }
       document.getElementById('appSidebar').classList.toggle('show');
       document.getElementById('sidebarOverlay').classList.toggle('show');
+    }
+    // Tombol X di dalam sidebar
+    function hideSidebarBtn() {
+      if (isTabletLayout()) setSidebarCollapsed(true); else closeSidebar();
     }
 
     function closeSidebar() {
@@ -1965,7 +2019,19 @@
       const overlay = document.getElementById('sidebarOverlay');
       if (sidebar) sidebar.classList.remove('show');
       if (overlay) overlay.classList.remove('show');
+      // Tablet potret: setelah memilih menu, sidebar menutup sendiri agar konten lega (kecuali pengguna memilih "selalu tampil")
+      if (isTabletLayout() && window.innerWidth < 1024 && getSidebarPref() !== '0') {
+        const layout = document.getElementById('dashboardSection');
+        if (layout) { layout.classList.add('sidebar-collapsed'); syncHamburger(); }
+      }
     }
+
+    // Tablet: setelah memilih menu di sidebar, sidebar langsung tersembunyi otomatis
+    document.addEventListener('click', function (e) {
+      if (!isTabletLayout()) return;
+      const a = e.target.closest && e.target.closest('.sidebar-menu .nav-link');
+      if (a) setSidebarCollapsed(true);
+    });
 
     function showSuccessModal(title, message) {
       return Popup.success(title, message);
@@ -2908,7 +2974,7 @@
         if (!res || !res.success) { if (res && res.expired) return; throw new Error(res ? res.message : 'Gagal memuat'); }
         const list = res.data || [];
         document.getElementById('nilaiCount').textContent = list.length;
-        document.getElementById('nilaiAvg').textContent = list.length ? (list.reduce((a, b) => a + b.nilai, 0) / list.length).toFixed(1) : '-';
+        document.getElementById('nilaiMin').textContent = list.length ? Math.min(...list.map(x => x.nilai)) : '-';
         document.getElementById('nilaiMax').textContent = list.length ? Math.max(...list.map(x => x.nilai)) : '-';
         tbody.innerHTML = list.length ? list.map(n => `
           <tr><td class="fw-semibold">${escHtml(n.judul)}</td>
@@ -3530,8 +3596,30 @@
           <td class="text-center"><span class="badge bg-${r.status === 'Hadir' ? 'success' : (r.status === 'Alpa' ? 'danger' : 'secondary')}">${escHtml(r.status)}</span></td></tr>`).join('')
           : '<tr><td colspan="3" class="text-center text-muted py-3">Belum ada riwayat.</td></tr>';
       };
+      muatPersenPresensi();   // persentase dimuat paralel, tidak menahan daftar sesi
       try { await swr('getSesiAbsenAktif', {}, render); }
       catch (err) { box.innerHTML = `<div class="text-danger small">${escHtml(err.message)}</div>`; }
+    }
+
+    // Persentase kehadiran siswa: reguler dan (bila ikut) ekskul, dihitung terpisah
+    async function muatPersenPresensi() {
+      const box = document.getElementById('absenPersenBox'); if (!box) return;
+      const warna = p => p == null ? '#a0aec0' : (p >= 85 ? '#38a169' : (p >= 70 ? '#d69e2e' : '#e53e3e'));
+      const render = res => {
+        if (!res || !res.success) { if (res && res.expired) return; throw new Error(res ? res.message : 'Gagal memuat'); }
+        box.innerHTML = '<div class="row g-3">' + res.grup.map(g => `
+          <div class="col-12 col-md-6"><div class="p-3 rounded-3 border h-100">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold small">${escHtml(g.label)}</span>
+              <span class="fw-bold" style="font-size:1.6rem;color:${warna(g.persen)}">${g.persen == null ? '-' : g.persen + '%'}</span>
+            </div>
+            <div style="height:8px;border-radius:6px;background:#edf2f7;overflow:hidden"><div style="height:100%;width:${g.persen || 0}%;background:${warna(g.persen)}"></div></div>
+            <div class="small text-muted mt-2">${g.total ? `Hadir <b>${g.hadir}</b> dari <b>${g.total}</b> pertemuan` : 'Belum ada pertemuan'}</div>
+            ${g.total ? `<div class="small text-muted">Izin ${g.izin} · Sakit ${g.sakit} · Alpa ${g.alpa} · Belum mengisi ${g.belum}</div>` : ''}
+          </div></div>`).join('') + '</div><div class="small text-muted mt-2">Nilai kehadiran: ' + [['Hadir', 'Hadir'], ['Sakit', 'Sakit'], ['Izin', 'Izin'], ['Alpa', 'Alpa'], ['Belum', 'Belum mengisi']].map(k => k[1] + ' ' + Math.round(((res.bobot || {})[k[0]] || 0) * 100) + '%').join(' · ') + '. Persen = rata-rata nilai seluruh pertemuan; reguler dan ekskul dihitung terpisah.</div>';
+      };
+      try { await swr('getPresensiPersen', {}, render); }
+      catch (err) { box.innerHTML = '<div class="text-muted small">Persentase belum bisa dimuat. Coba tekan Refresh.</div>'; }
     }
 
     async function submitAbsen(sesiId, btn) {

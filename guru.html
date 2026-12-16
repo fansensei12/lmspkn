@@ -118,7 +118,19 @@
       flex-direction: column;
       transition: transform 0.3s ease-in-out;
       z-index: 1050;
+      /* Sidebar menempel setinggi layar & digulir sendiri; gulir di sidebar TIDAK ikut menggulir konten di tengah */
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+      height: 100vh;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,0.25) transparent;
     }
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 6px; }
     .sidebar-brand {
       padding: 1.3rem 1rem 1rem;
       text-align: center;
@@ -248,6 +260,22 @@
       flex-shrink: 0;
     }
     .btn-hamburger:active { transform: scale(0.95); }
+    .btn-fs {
+      background: #fff; color: #1a365d; border: 1px solid #e2e8f0;
+      width: 40px; height: 40px; border-radius: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0; transition: background .15s;
+    }
+    .btn-fs:hover { background: #edf2f7; }
+    .btn-fs:active { transform: scale(0.95); }
+
+    /* ===== TABLET: sidebar bisa disembunyikan / ditampilkan lewat tombol ☰ di header (pilihan diingat di perangkat) ===== */
+    @media (min-width: 769px) and (max-width: 1199px), (min-width: 1200px) and (max-width: 1400px) and (pointer: coarse) {
+      .btn-hamburger { display: inline-flex; }
+      .btn-close-sidebar { display: inline-flex; }
+      .sidebar { transition: margin-left 0.3s ease-in-out, visibility 0s; }
+      .app-layout.sidebar-collapsed .sidebar { margin-left: -270px; visibility: hidden; transition: margin-left 0.3s ease-in-out, visibility 0s 0.3s; }
+    }
 
     .content-body { padding: 2rem; }
 
@@ -491,10 +519,22 @@
     #adminPanel.panel-collapsed .panel-chevron { transform: rotate(-90deg); }
     /* ===== REKAP NILAI (GURU) ===== */
     #rnWrap { max-height: 68vh; overflow: auto; border: 1px solid #e5e9f0; border-radius: 10px; }
-    #rnTable { margin: 0; font-size: .86rem; }
-    #rnTable thead th { position: sticky; top: 0; background: #f1f5f9; z-index: 2; white-space: nowrap; text-align: center; vertical-align: middle; }
-    #rnTable .rn-nama { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 160px; text-align: left; }
-    #rnTable thead th.rn-nama { z-index: 3; background: #f1f5f9; }
+    #rnTable { margin: 0; font-size: .86rem; width: auto; border-collapse: separate; border-spacing: 0; }
+    /* Tabel berkotak (garis di semua sel) & rapat */
+    #rnTable > :not(caption) > * > * { border-right: 1px solid #cfd8e3; border-bottom: 1px solid #cfd8e3; padding: 3px 8px; line-height: 1.3; }
+    #rnTable > :not(caption) > * > *:first-child { border-left: 1px solid #cfd8e3; }
+    #rnTable thead th { position: sticky; top: 0; background: #e8eef6; z-index: 2; text-align: center; vertical-align: middle; border-top: 1px solid #cfd8e3; }
+    /* Judul penilaian panjang: kolom tidak melebar, judul turun ke baris berikutnya & dibesarkan */
+    #rnTable thead th { white-space: normal; word-break: break-word; min-width: 92px; max-width: 150px; font-size: .92rem; line-height: 1.25; padding: 7px 8px; }
+    #rnTable thead th:nth-child(-n+4) { min-width: 0; max-width: none; white-space: nowrap; }
+    #rnTable tbody tr:nth-child(even) > td { background: #f7f9fc; }
+    #rnTable tbody tr:hover > td { background: #eaf2fb; }
+    #rnTable .rn-nama { position: sticky; left: 0; background: #fff; z-index: 1; min-width: 190px; text-align: left; white-space: nowrap; }
+    #rnTable tbody tr:nth-child(even) > td.rn-nama { background: #f7f9fc; }
+    #rnTable tbody tr:hover > td.rn-nama { background: #eaf2fb; }
+    #rnTable thead th.rn-nama { z-index: 3; background: #e8eef6; }
+    #rnTable .rn-copy { border: 0; background: transparent; color: #a0aec0; padding: 0 3px; margin-left: 4px; font-size: .75rem; line-height: 1; border-radius: 5px; cursor: pointer; }
+    #rnTable .rn-copy:hover, #rnTable .rn-copy:active { color: #2b6cb0; background: #e2e8f0; }
     #rnTable tfoot td { position: sticky; bottom: 0; background: #f8fafc; font-weight: 700; text-align: center; border-top: 2px solid #cbd5e1; }
     #rnTable tfoot td.rn-nama { text-align: left; z-index: 3; background: #f8fafc; }
 
@@ -563,6 +603,16 @@
     .ut-cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8; transition: opacity .05s; }
     .ut-cam-flash.on { opacity: .85; }
 
+    /* ==================== KELOLA NILAI (guru) ==================== */
+    .kn-dirty > td { background: #fffbeb; }
+    .kn-nilai { min-width: 84px; }
+
+    /* ==================== UPLOAD SUMBER AJAR (guru) ==================== */
+    .us-cover-prev { width: 56px; height: 74px; border-radius: 8px; background: #edf2f7; display: flex; align-items: center; justify-content: center; color: #a0aec0; overflow: hidden; flex-shrink: 0; }
+    .us-cover-prev img { width: 100%; height: 100%; object-fit: cover; }
+    .us-drop { display: flex; align-items: center; gap: 14px; border: 2px dashed #cbd5e0; border-radius: 14px; padding: 14px; cursor: pointer; background: #f7fafc; transition: all .2s; margin: 0; }
+    .us-drop:hover, .us-drop.dragover { border-color: #3182ce; background: rgba(49,130,206,.05); }
+
     /* ==================== SEMBUNYIKAN ITEM + PRESENSI CEPAT ==================== */
     .item-hidden { opacity: .62; border: 1.5px dashed #a0aec0 !important; background: #f7fafc !important; }
     .badge-hidden { background: #718096; color: #fff; font-size: .68rem; font-weight: 600; }
@@ -608,6 +658,7 @@
     .rp-B { background: #e2e8f0; color: #4a5568; } .rp-dash { color: #cbd5e0; }
     .rp-bar { height: 6px; border-radius: 4px; background: #edf2f7; min-width: 60px; overflow: hidden; }
     .rp-bar > i { display: block; height: 100%; }
+    .rp-pct::after { content: '%'; }   /* tanda % hanya tampilan, tidak ikut tersalin saat Ctrl+C */
     .rp-seg { display: inline-flex; border: 1.5px solid #cbd5e0; border-radius: 9px; overflow: hidden; }
     .rp-seg button { border: 0; background: #fff; padding: 5px 12px; font-size: .78rem; font-weight: 600; color: #718096; }
     .rp-seg button.active { background: #2b6cb0; color: #fff; }
@@ -714,7 +765,7 @@
 
     <aside id="appSidebar" class="sidebar">
       <div class="sidebar-brand">
-        <button class="btn-close-sidebar" onclick="closeSidebar()" title="Tutup Menu">
+        <button class="btn-close-sidebar" onclick="hideSidebarBtn()" title="Tutup Menu">
           <i class="fa-solid fa-xmark"></i>
         </button>
         <h5 class="fw-bold mb-0 text-warning"><i class="fa-solid fa-shield-halved me-2"></i>Pancasila LMS</h5>
@@ -760,8 +811,19 @@
         </li>
 
         <li class="menu-admin-rekap" style="display:none;">
+          <a class="nav-link nav-link-tugas" id="menu-UPSUMBER" onclick="openUploadSumberView()">
+            <i class="fa-solid fa-folder-plus"></i> Upload Sumber Ajar
+          </a>
+        </li>
+
+        <li class="menu-admin-rekap" style="display:none;">
           <a class="nav-link" id="menu-INPUTNILAI" onclick="openInputNilaiView()">
             <i class="fa-solid fa-star-half-stroke"></i> Input Nilai Siswa
+          </a>
+        </li>
+        <li class="menu-admin-rekap" style="display:none;">
+          <a class="nav-link" id="menu-KELOLANILAI" onclick="openKelolaNilaiView()">
+            <i class="fa-solid fa-pen-to-square"></i> Kelola Nilai
           </a>
         </li>
         <li class="menu-admin-rekap" style="display:none;">
@@ -845,6 +907,7 @@
           </div>
         </div>
         <div class="d-flex align-items-center gap-2">
+          <button type="button" id="btnFullscreen" class="btn-fs" onclick="toggleFullscreen()" title="Layar penuh" aria-label="Layar penuh"><i class="fa-solid fa-expand"></i></button>
           <button type="button" id="menu-PERPUS" class="btn-perpus" onclick="openPerpustakaanView()" title="Perpustakaan Sumber Ajar" aria-label="Perpustakaan"><i class="fa-solid fa-book-open-reader"></i><span class="d-none d-md-inline">Perpustakaan</span></button>
           <button type="button" id="onlineChip" class="btn online-chip d-none" onclick="openOnlineList()" title="Sedang online"><i class="fa-solid fa-circle fa-2xs"></i><span id="onlineCount">0</span> online</button>
           <div class="position-relative" id="profileMenuWrap">
@@ -1172,6 +1235,128 @@
           </div>
         </div>
 
+
+        <!-- ==================== UPLOAD SUMBER AJAR (GURU) ==================== -->
+        <div id="uploadSumberSection" class="d-none">
+          <div class="card card-item border-top border-success border-4 p-3 p-md-4" style="max-width:720px;margin:0 auto;">
+
+            <!-- Loading -->
+            <div id="usLoading" class="ut-state d-none">
+              <div class="spinner-border text-primary mb-3" style="width:2.6rem;height:2.6rem"></div>
+              <h6 class="fw-bold mb-1">Menyimpan sumber ajar...</h6>
+              <p class="text-muted small mb-0">Jangan tutup atau refresh halaman ini</p>
+            </div>
+
+            <!-- Sukses -->
+            <div id="usSuccess" class="ut-state d-none">
+              <div class="ut-state-ico ok"><i class="fa-solid fa-check"></i></div>
+              <h5 class="fw-bold mb-1">Sumber Ajar Tersimpan!</h5>
+              <p class="text-muted small mb-0">Materi sudah masuk ke Perpustakaan Sumber Ajar.</p>
+              <div id="usTokenInfo" class="small mt-3 d-none"></div>
+              <div class="ut-id-card ut-sum">
+                <div class="row g-2">
+                  <div class="col-12"><div class="ut-id-label">Judul</div><div class="ut-id-val text-warning" id="usSumJudul">-</div></div>
+                  <div class="col-4"><div class="ut-id-label">Kategori</div><div class="ut-id-val" id="usSumKat">-</div></div>
+                  <div class="col-4"><div class="ut-id-label">Jenjang</div><div class="ut-id-val" id="usSumJenjang">-</div></div>
+                  <div class="col-4"><div class="ut-id-label">Format</div><div class="ut-id-val" id="usSumFmt">-</div></div>
+                </div>
+              </div>
+              <div class="d-flex gap-2 justify-content-center flex-wrap mt-4">
+                <button class="btn btn-outline-secondary fw-bold rounded-pill px-4" onclick="usReset()"><i class="fa-solid fa-plus me-1"></i> Upload Lagi</button>
+                <button class="btn btn-success fw-bold rounded-pill px-4" onclick="openPerpustakaanView()"><i class="fa-solid fa-book-open-reader me-1"></i> Lihat di Perpustakaan</button>
+              </div>
+            </div>
+
+            <!-- Gagal -->
+            <div id="usError" class="ut-state d-none">
+              <div class="ut-state-ico bad"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <h5 class="fw-bold mb-1">Penyimpanan Gagal</h5>
+              <p class="text-muted small" id="usErrorMsg">Terjadi kesalahan.</p>
+              <button class="btn btn-outline-secondary fw-bold rounded-pill px-4 mt-2" onclick="usBackToForm()"><i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Form</button>
+            </div>
+
+            <!-- Form -->
+            <div id="usForm">
+              <h5 class="fw-bold text-dark mb-1"><i class="fa-solid fa-folder-plus text-success me-2"></i>Upload Sumber Ajar</h5>
+              <p class="text-muted small mb-3">Tambahkan bahan ajar baru ke Perpustakaan Sumber Ajar. Siswa dapat langsung membukanya setelah tersimpan.</p>
+
+              <div class="ut-id-card mb-3">
+                <div class="row g-2">
+                  <div class="col-12 col-sm-7"><div class="ut-id-label">Diunggah oleh</div><div class="ut-id-val" id="usIdNama">-</div></div>
+                  <div class="col-12 col-sm-5"><div class="ut-id-label">Tujuan</div><div class="ut-id-val">Perpustakaan Sumber Ajar</div></div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary mb-1" for="usJudul">Judul Materi *</label>
+                <input type="text" id="usJudul" class="form-control" placeholder="Contoh: Modul Ajar Pancasila, Norma dan UUD NRI 1945">
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-12 col-sm-4">
+                  <label class="form-label small fw-bold text-secondary mb-1" for="usKategori">Kategori *</label>
+                  <select id="usKategori" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <label class="form-label small fw-bold text-secondary mb-1" for="usJenjang">Jenjang *</label>
+                  <select id="usJenjang" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-4">
+                  <label class="form-label small fw-bold text-secondary mb-1" for="usFormat">Format *</label>
+                  <select id="usFormat" class="form-select"></select>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary mb-1" for="usUrl">Tautan Materi *</label>
+                <input type="url" id="usUrl" class="form-control" placeholder="https://drive.google.com/...">
+                <div class="form-text">Tempel link file (Google Drive, Canva, dll). Pastikan akses link sudah dibuka untuk umum.</div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary mb-1" for="usToken">Token Akses (opsional)</label>
+                <div class="input-group">
+                  <input type="text" id="usToken" class="form-control text-uppercase" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Kosongkan jika materi terbuka untuk semua">
+                  <button type="button" class="btn btn-outline-secondary" onclick="usGenToken()">Acak</button>
+                </div>
+                <div class="form-text">Jika diisi, siswa harus memasukkan token ini untuk membuka materi di Perpustakaan. Bagikan tokennya saat materi dibuka.</div>
+              </div>
+
+              <div class="mb-3">
+                <span class="form-label small fw-bold text-secondary d-block mb-1">Sampul (opsional)</span>
+                <label class="us-drop" id="usDrop" for="usCoverFile"
+                       ondragover="event.preventDefault(); this.classList.add('dragover')"
+                       ondragleave="this.classList.remove('dragover')"
+                       ondrop="event.preventDefault(); this.classList.remove('dragover'); usPickCover(event.dataTransfer.files[0])">
+                  <div class="us-cover-prev" id="usCoverPrev"><i class="fa-solid fa-image"></i></div>
+                  <div class="min-w-0">
+                    <div class="fw-semibold small text-truncate" id="usCoverName">Klik atau seret gambar ke sini</div>
+                    <div class="text-muted" style="font-size:.74rem">JPG atau PNG. Otomatis dikecilkan agar unggahan cepat.</div>
+                  </div>
+                </label>
+                <input type="file" id="usCoverFile" accept="image/*" class="d-none" onchange="usPickCover(this.files[0])">
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary mb-1" for="usDesk">Deskripsi Singkat</label>
+                <textarea id="usDesk" rows="3" class="form-control" placeholder="Ringkasan materi, capaian pembelajaran, atau petunjuk pemakaian"></textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary mb-1" for="usPwd">Sandi Pengelola Perpustakaan *</label>
+                <input type="password" id="usPwd" class="form-control" autocomplete="off" placeholder="Sandi guru pengelola sumber ajar">
+                <div class="form-text">Cukup diisi sekali; tersimpan selama tab ini terbuka.</div>
+              </div>
+
+              <div id="usFormErr" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+              <button type="button" class="btn btn-success w-100 fw-bold py-2" id="usBtnSave" onclick="usSubmit()">
+                <i class="fa-solid fa-cloud-arrow-up me-2"></i>Simpan ke Perpustakaan
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- ==================== TAMPILAN 3: NILAI SAYA (SISWA) ==================== -->
         <div id="nilaiSayaSection" class="d-none">
           <div class="row g-3 mb-3">
@@ -1229,6 +1414,52 @@
             </div>
             <div id="rnRingkas" class="small mb-2 text-muted"></div>
             <div id="rnWrap"><table class="table table-hover table-sm align-middle" id="rnTable"><tbody><tr><td class="text-center text-muted py-4">Memuat...</td></tr></tbody></table></div>
+          </div>
+        </div>
+
+        <!-- ==================== KELOLA NILAI (GURU) ==================== -->
+        <div id="kelolaNilaiSection" class="d-none">
+          <div class="card card-item border-top border-primary border-4 p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div>
+                <h5 class="fw-bold text-dark mb-1"><i class="fa-solid fa-pen-to-square text-primary me-2"></i>Kelola Nilai</h5>
+                <small class="text-muted">Pilih rombel dan penilaian, lalu ubah nilai yang sudah ada atau isi yang belum terisi. Hanya baris yang Anda ubah yang tersimpan, nilai siswa lain tidak tersentuh.</small>
+              </div>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="knRefresh()"><i class="fa-solid fa-rotate me-1"></i>Muat Ulang</button>
+                <a id="knSheetLink" href="#" target="_blank" class="btn btn-sm btn-success fw-semibold d-none"><i class="fa-solid fa-table me-1"></i> Buka Tab Nilai</a>
+              </div>
+            </div>
+            <div class="row g-2 mb-3 bg-light p-3 rounded-3 border">
+              <div class="col-md-4 col-12">
+                <label class="form-label small fw-bold text-secondary mb-1" for="knRombel">Rombel</label>
+                <select id="knRombel" class="form-select form-select-sm" onchange="knOnPick('rombel')"><option value="">Memuat...</option></select>
+              </div>
+              <div class="col-md-8 col-12">
+                <label class="form-label small fw-bold text-secondary mb-1" for="knJudul">Penilaian</label>
+                <select id="knJudul" class="form-select form-select-sm" onchange="knOnPick('judul')"><option value="">Memuat...</option></select>
+              </div>
+            </div>
+            <div id="knEmpty" class="text-center py-4 text-muted">Pilih rombel dan penilaian untuk menampilkan daftar siswa...</div>
+            <div id="knTools" class="d-none">
+              <div id="knInfo" class="small text-muted mb-2"></div>
+              <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                <div class="btn-group" role="group" id="knFilter"></div>
+                <input type="search" id="knSearch" class="form-control form-control-sm" style="max-width:210px" placeholder="Cari nama / NIS..." oninput="knSetSearch(this.value)" aria-label="Cari siswa">
+                <div id="knBulk" class="input-group input-group-sm ms-md-auto d-none" style="width:auto">
+                  <span class="input-group-text">Isi yang belum dinilai dengan</span>
+                  <input type="number" id="knBulkNilai" class="form-control" style="max-width:80px" min="0" max="100" step="any" aria-label="Nilai untuk semua yang belum dinilai">
+                  <button type="button" class="btn btn-warning" onclick="knBulkFill()"><i class="fa-solid fa-users-gear me-1"></i>Terapkan (<span id="knBulkN">0</span>)</button>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary fw-bold" id="knSaveAll" onclick="knSaveAll()" disabled><i class="fa-solid fa-floppy-disk me-1"></i>Simpan Perubahan (<span id="knSaveAllN">0</span>)</button>
+              </div>
+              <div class="rekap-table-scroll">
+                <table class="table table-rekap mb-0">
+                  <thead><tr><th>No</th><th>Nama Siswa</th><th>NIS</th><th style="width:120px">Nilai</th><th>Catatan</th><th>Terakhir Diubah</th><th>Aksi</th></tr></thead>
+                  <tbody id="knBody"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1339,8 +1570,11 @@
         <!-- ==================== TAMPILAN 7: KELOLA PRESENSI (GURU) ==================== -->
         <div id="absenAdminSection" class="d-none">
           <div class="card card-item mb-3 border-start border-success border-4"><div class="card-body">
-            <h6 class="fw-bold text-success mb-3"><i class="fa-solid fa-door-open me-1"></i> Buka Presensi Baru</h6>
-            <form onsubmit="handleBukaAbsen(event)">
+            <div class="d-flex justify-content-between align-items-center" style="cursor:pointer" onclick="bukaAbsenToggle()">
+              <h6 class="fw-bold text-success mb-0"><i class="fa-solid fa-door-open me-1"></i> Buka Presensi Baru</h6>
+              <i class="fa-solid fa-chevron-up text-muted" id="bukaAbsenChevron"></i>
+            </div>
+            <form id="bukaAbsenBody" class="mt-3" onsubmit="handleBukaAbsen(event)">
               <div class="row g-2">
                 <div class="col-md-4"><input type="text" id="absenJudul" class="form-control form-control-sm" placeholder="Judul / Pertemuan (misal: Pertemuan 5)" required></div>
                 <div class="col-md-3"><select id="absenTarget" class="form-select form-select-sm"></select></div>
@@ -1376,6 +1610,10 @@
               </div>
             </div>
             <div id="sesiListBody" class="mt-2">
+              <div class="input-group input-group-sm mb-2">
+                <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="search" class="form-control" id="absenSesiCari" placeholder="Cari pertemuan lama: judul, target, tanggal, atau materi..." oninput="absenSesiQ = this.value; absenSesiShown = ABSEN_SESI_HALAMAN; renderAbsenSesiTabel()">
+              </div>
               <div class="rekap-table-scroll"><table class="table table-rekap mb-0">
                 <thead><tr><th>Pertemuan</th><th>Target</th><th>Token</th><th>Status</th><th class="text-center">Hadir</th><th>Aksi</th></tr></thead>
                 <tbody id="absenSesiBody"></tbody></table></div>
@@ -1864,7 +2102,7 @@
 
     // Fungsi Helper Pemanggil API Google Apps Script (Bebas Blokir CORS di GitHub Pages)
     // Aksi yang aman diulang otomatis saat server sibuk (submitAbsen aman: server menolak absen ganda)
-    const RETRY_ACTIONS = ['getPresensiNilai','getLmsData','getPengumuman','getNilaiSaya','getSesiAbsenAktif','submitAbsen','getSesiAbsenAdmin','getAbsenDetail','getSiswaList','getNilaiAdmin','getRekapTugasData','getRekapPresensi'];
+    const RETRY_ACTIONS = ['getPresensiNilai','getLmsData','getPengumuman','getNilaiSaya','getSesiAbsenAktif','submitAbsen','getSesiAbsenAdmin','getAbsenDetail','getSiswaList','getNilaiAdmin','getJudulNilai','getRekapTugasData','getRekapPresensi'];
     const SERVER_BUSY_MSG = 'Server tidak dapat merespons saat ini. Kemungkinan banyak siswa mengakses bersamaan. Tunggu beberapa detik, lalu coba lagi.';
     const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -1957,9 +2195,74 @@
       }
     });
 
+    // ===== Sidebar: HP = panel geser + latar gelap; TABLET = berdampingan dengan konten, bisa disembunyikan / ditampilkan =====
+    const SIDEBAR_PREF_KEY = 'lms_sidebar_collapsed';
+    const TABLET_MQ = '(min-width: 769px) and (max-width: 1199px), (min-width: 1200px) and (max-width: 1400px) and (pointer: coarse)';
+    function isTabletLayout() { try { return window.matchMedia(TABLET_MQ).matches; } catch (e) { return false; } }
+    function getSidebarPref() { try { return localStorage.getItem(SIDEBAR_PREF_KEY); } catch (e) { return null; } }
+    function syncHamburger() {
+      const layout = document.getElementById('dashboardSection');
+      const tersembunyi = !!layout && layout.classList.contains('sidebar-collapsed') && isTabletLayout();
+      document.querySelectorAll('.btn-hamburger').forEach(function (b) {
+        if (isTabletLayout()) {
+          b.setAttribute('aria-expanded', tersembunyi ? 'false' : 'true');
+          b.title = tersembunyi ? 'Tampilkan Menu' : 'Sembunyikan Menu';
+        } else { b.removeAttribute('aria-expanded'); b.title = 'Buka Menu Navigasi'; }
+      });
+    }
+    // Pilihan pengguna (disimpan). Tanpa pilihan: tablet potret (<1024px) awalnya tersembunyi, tablet lanskap awalnya tampil.
+    function setSidebarCollapsed(collapsed) {
+      const layout = document.getElementById('dashboardSection');
+      if (!layout) return;
+      layout.classList.toggle('sidebar-collapsed', collapsed);
+      try { localStorage.setItem(SIDEBAR_PREF_KEY, collapsed ? '1' : '0'); } catch (e) {}
+      syncHamburger();
+    }
+    function applySidebarPref() {
+      const layout = document.getElementById('dashboardSection');
+      if (!layout) return;
+      const pref = getSidebarPref();
+      layout.classList.toggle('sidebar-collapsed', pref === '1' || (pref === null && window.innerWidth < 1024));
+      syncHamburger();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applySidebarPref); else applySidebarPref();
+
+    // ===== Layar penuh (tombol di header). Keluar: klik tombol lagi atau tekan Esc =====
+    function fsElemen() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      try {
+        if (fsElemen()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+        else { (el.requestFullscreen || el.webkitRequestFullscreen).call(el); }
+      } catch (e) {}
+    }
+    function syncFullscreenBtn() {
+      const b = document.getElementById('btnFullscreen'); if (!b) return;
+      const on = !!fsElemen();
+      b.title = on ? 'Keluar dari layar penuh' : 'Layar penuh';
+      b.setAttribute('aria-label', b.title);
+      b.innerHTML = '<i class="fa-solid ' + (on ? 'fa-compress' : 'fa-expand') + '"></i>';
+    }
+    document.addEventListener('fullscreenchange', syncFullscreenBtn);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+    (function () {   // sembunyikan tombol bila browser tidak mendukung (mis. iPhone)
+      const hide = () => { const b = document.getElementById('btnFullscreen'); if (b && !(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) b.style.display = 'none'; };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide); else hide();
+    })();
+    window.addEventListener('resize', applySidebarPref);
+
     function toggleSidebar() {
+      if (isTabletLayout()) {
+        const layout = document.getElementById('dashboardSection');
+        setSidebarCollapsed(!layout.classList.contains('sidebar-collapsed'));
+        return;
+      }
       document.getElementById('appSidebar').classList.toggle('show');
       document.getElementById('sidebarOverlay').classList.toggle('show');
+    }
+    // Tombol X di dalam sidebar
+    function hideSidebarBtn() {
+      if (isTabletLayout()) setSidebarCollapsed(true); else closeSidebar();
     }
 
     function closeSidebar() {
@@ -1967,7 +2270,19 @@
       const overlay = document.getElementById('sidebarOverlay');
       if (sidebar) sidebar.classList.remove('show');
       if (overlay) overlay.classList.remove('show');
+      // Tablet potret: setelah memilih menu, sidebar menutup sendiri agar konten lega (kecuali pengguna memilih "selalu tampil")
+      if (isTabletLayout() && window.innerWidth < 1024 && getSidebarPref() !== '0') {
+        const layout = document.getElementById('dashboardSection');
+        if (layout) { layout.classList.add('sidebar-collapsed'); syncHamburger(); }
+      }
     }
+
+    // Tablet: setelah memilih menu di sidebar, sidebar langsung tersembunyi otomatis
+    document.addEventListener('click', function (e) {
+      if (!isTabletLayout()) return;
+      const a = e.target.closest && e.target.closest('.sidebar-menu .nav-link');
+      if (a) setSidebarCollapsed(true);
+    });
 
     function showSuccessModal(title, message) {
       return Popup.success(title, message);
@@ -2119,11 +2434,20 @@
       const foot = ['', 'Rata-rata', '', '', ...colAvg.map(v => v === null ? '' : Number(v.toFixed(1))), all === null ? '' : Number(all.toFixed(1))];
       rnView = { head, body, foot };
       document.getElementById('rnTable').innerHTML =
-        '<thead><tr><th>No</th><th class="rn-nama">Nama</th><th>NIS</th><th>Rombel</th>' + juduls.map(j => `<th title="${escHtml(j)}">${escHtml(j)}</th>`).join('') + '<th>Rata-rata</th></tr></thead><tbody>' +
+        '<thead><tr><th>No</th><th class="rn-nama">Nama' + rnCopyBtn(1) + '</th><th>NIS' + rnCopyBtn(2) + '</th><th>Rombel' + rnCopyBtn(3) + '</th>' + juduls.map((j, k) => `<th title="${escHtml(j)}">${escHtml(j)}${rnCopyBtn(4 + k)}</th>`).join('') + '<th>Rata-rata' + rnCopyBtn(head.length - 1) + '</th></tr></thead><tbody>' +
         rows.map((r, i) => `<tr><td class="text-center text-muted">${i + 1}</td><td class="rn-nama fw-semibold">${escHtml(r.s.nama)}</td><td class="small text-muted text-center">${escHtml(r.s.id)}</td><td class="text-center small">${escHtml(r.s.rombel)}</td>` +
           r.vals.map((v, k) => { const c = r.m[juduls[k]]; return v === null ? '<td class="text-center text-muted">-</td>' : `<td class="text-center fw-bold ${nilaiColor(v)}" ${c && c.catatan ? `title="${escHtml(c.catatan)}"` : ''}>${fmt(v)}${c && c.catatan ? '<i class="fa-solid fa-comment-dots ms-1 text-muted" style="font-size:.6rem"></i>' : ''}</td>`; }).join('') +
           `<td class="text-center fw-bold ${r.avg === null ? 'text-muted' : nilaiColor(r.avg)}">${r.avg === null ? '-' : r.avg.toFixed(1)}</td></tr>`).join('') +
         '</tbody><tfoot><tr><td></td><td class="rn-nama">Rata-rata</td><td></td><td></td>' + colAvg.map(v => `<td>${v === null ? '-' : v.toFixed(1)}</td>`).join('') + `<td>${all === null ? '-' : all.toFixed(1)}</td></tr></tfoot>`;
+    }
+    function rnCopyBtn(idx) { return `<button type="button" class="rn-copy" title="Salin kolom ini" onclick="salinKolomNilai(${idx})"><i class="fa-regular fa-copy"></i></button>`; }
+    async function salinKolomNilai(idx) {
+      if (!rnView.body.length) { Popup.error('Belum ada data untuk disalin.'); return; }
+      // Hanya isi kolom (tanpa judul), urutan sama dengan tabel yang tampil, sel kosong tetap ada agar baris tetap sejajar saat ditempel
+      const teks = rnView.body.map(r => r[idx] === undefined || r[idx] === null ? '' : r[idx]).join('\n');
+      try { await navigator.clipboard.writeText(teks); }
+      catch (e) { const t = document.createElement('textarea'); t.value = teks; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      Popup.toast('Kolom "' + rnView.head[idx] + '" disalin (' + rnView.body.length + ' baris)');
     }
     function rnRows() { return rnView.body.length ? [rnView.head, ...rnView.body, rnView.foot] : []; }
     function unduhRekapNilai() {
@@ -2758,6 +3082,7 @@
     function hideNilaiViews() {
       document.getElementById('nilaiSayaSection').classList.add('d-none');
       document.getElementById('inputNilaiSection').classList.add('d-none');
+      document.getElementById('kelolaNilaiSection').classList.add('d-none');
       document.getElementById('rekapNilaiSection').classList.add('d-none');
       document.getElementById('pengumumanSection').classList.add('d-none');
       document.getElementById('absenSiswaSection').classList.add('d-none');
@@ -2765,6 +3090,7 @@
       document.getElementById('uploadTugasSection').classList.add('d-none');
       document.getElementById('rekapPresensiSection').classList.add('d-none');
       document.getElementById('perpustakaanSection').classList.add('d-none');
+      document.getElementById('uploadSumberSection').classList.add('d-none');
       document.getElementById('resetPwSection').classList.add('d-none');
       const bp = document.getElementById('menu-PERPUS'); if (bp) bp.classList.remove('active');
     }
@@ -2795,6 +3121,121 @@
       fitPerpustakaanFrame();
     }
     window.addEventListener('resize', fitPerpustakaanFrame);
+
+    // ===== Upload Sumber Ajar (guru/admin) — form langsung di LMS, data dikirim ke backend Perpustakaan =====
+    const SUMBER_API_URL = 'https://script.google.com/macros/s/AKfycbwvDyhT9NzcZ8FhssJ17w2HcKAHW2esGOtnX7DXeIM4Jn3XCgOxosNWnUMm9GVEDpJi/exec';
+    const US_KATEGORI = [['Modul Ajar','Modul Ajar'],['PowerPoint','PowerPoint'],['Canva','Canva'],['MPI','MPI Interaktif'],['Artikel','Artikel']];
+    const US_JENJANG  = [['Fase D (SMP)','Fase D (SMP)'],['Fase E (SMA)','Fase E (SMA)'],['Fase F (SMA)','Fase F (SMA)'],['SD','Fase A/B/C (SD)'],['Umum','Umum / Guru']];
+    const US_FORMAT   = [['PDF','PDF'],['PowerPoint','PowerPoint'],['Canva','Canva'],['MPI','MPI'],['Artikel','Artikel']];
+    let usCover = null;
+
+    function usFillSelect(id, arr) {
+      const el = document.getElementById(id);
+      if (el.options.length) return;
+      el.innerHTML = arr.map(a => `<option value="${escHtml(a[0])}">${escHtml(a[1])}</option>`).join('');
+    }
+    function usGenToken() {
+      const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(6);
+      crypto.getRandomValues(r);
+      document.getElementById('usToken').value = Array.from(r, n => A[n % A.length]).join('');
+    }
+    function usShow(which) {
+      ['usForm', 'usLoading', 'usSuccess', 'usError'].forEach(id => document.getElementById(id).classList.toggle('d-none', id !== which));
+    }
+    function usFormErr(msg) {
+      const e = document.getElementById('usFormErr');
+      e.textContent = msg || ''; e.classList.toggle('d-none', !msg);
+    }
+    function usBackToForm() { usShow('usForm'); }
+    function usReset() {
+      ['usJudul', 'usUrl', 'usDesk', 'usToken'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('usKategori').selectedIndex = 0;
+      document.getElementById('usJenjang').selectedIndex = 0;
+      document.getElementById('usFormat').selectedIndex = 0;
+      usCover = null;
+      document.getElementById('usCoverFile').value = '';
+      document.getElementById('usCoverPrev').innerHTML = '<i class="fa-solid fa-image"></i>';
+      document.getElementById('usCoverName').textContent = 'Klik atau seret gambar ke sini';
+      usFormErr('');
+      usShow('usForm');
+    }
+    function openUploadSumberView() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      showOnlyNilaiView('uploadSumberSection', 'menu-UPSUMBER', 'Upload Sumber Ajar');
+      usFillSelect('usKategori', US_KATEGORI); usFillSelect('usJenjang', US_JENJANG); usFillSelect('usFormat', US_FORMAT);
+      document.getElementById('usIdNama').textContent = currentUser.name || '-';
+      try { const p = sessionStorage.getItem('sa_pwd'); if (p && !document.getElementById('usPwd').value) document.getElementById('usPwd').value = p; } catch (e) {}
+      usShow('usForm');
+      window.scrollTo(0, 0);
+    }
+    function usCompress(file) {
+      return new Promise((ok, no) => {
+        const im = new Image();
+        im.onload = () => {
+          const s = Math.min(1, 900 / im.width), c = document.createElement('canvas');
+          c.width = im.width * s; c.height = im.height * s;
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(im.src); ok(c.toDataURL('image/jpeg', .82));
+        };
+        im.onerror = no; im.src = URL.createObjectURL(file);
+      });
+    }
+    async function usPickCover(f) {
+      if (!f) return;
+      if (!f.type.startsWith('image/')) { usFormErr('File sampul harus berupa gambar.'); return; }
+      try {
+        const d = await usCompress(f);
+        usCover = { base64: d.split(',')[1], name: f.name.replace(/\.\w+$/, '') + '.jpg', type: 'image/jpeg' };
+        document.getElementById('usCoverPrev').innerHTML = `<img src="${d}" alt="Pratinjau sampul">`;
+        document.getElementById('usCoverName').textContent = f.name;
+        usFormErr('');
+      } catch (e) { usFormErr('Gambar sampul tidak dapat dibaca.'); }
+    }
+    async function usSubmit() {
+      usFormErr('');
+      const val = id => document.getElementById(id).value.trim();
+      const judul = val('usJudul'), url = val('usUrl'), pwd = val('usPwd'), token = val('usToken').replace(/\s+/g, '').toUpperCase();
+      if (!judul) return usFormErr('Judul materi belum diisi.');
+      if (!/^https?:\/\//i.test(url)) return usFormErr('Tautan materi wajib diisi dan diawali http:// atau https://');
+      if (!pwd) return usFormErr('Sandi pengelola perpustakaan belum diisi.');
+      const payload = {
+        type: 'add_material', password: pwd, title: judul,
+        category: val('usKategori'), grade: val('usJenjang'), format: val('usFormat'),
+        resource_url: url, description: val('usDesk'), cover_file: usCover, token: token
+      };
+      usShow('usLoading');
+      try {
+        const res = await fetch(SUMBER_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+        const txt = await res.text(); let j;
+        try { j = JSON.parse(txt); } catch (_) { throw new Error('Server mengirim balasan tak terduga. Pastikan Apps Script sudah di-deploy sebagai Web app (akses "Anyone") dengan versi terbaru.'); }
+        if (j.status === 'success') {
+          try { sessionStorage.setItem('sa_pwd', pwd); } catch (e) {}
+          const sel = id => { const el = document.getElementById(id); return el.options[el.selectedIndex].text; };
+          document.getElementById('usSumJudul').textContent = judul;
+          document.getElementById('usSumKat').textContent = sel('usKategori');
+          document.getElementById('usSumJenjang').textContent = sel('usJenjang');
+          document.getElementById('usSumFmt').textContent = sel('usFormat');
+          const inf = document.getElementById('usTokenInfo');
+          if (!token) { inf.className = 'small mt-3 d-none'; inf.textContent = ''; }
+          else if (j.token_saved === true) { inf.className = 'small mt-3 text-success'; inf.textContent = 'Token akses: ' + token + '. Bagikan kepada siswa saat materi dibuka.'; }
+          else { inf.className = 'small mt-3 text-danger fw-bold'; inf.textContent = 'Peringatan: token BELUM tersimpan karena server Perpustakaan belum diperbarui. Materi ini masih terbuka untuk semua.'; }
+          usShow('usSuccess');
+          // supaya form bersih untuk upload berikutnya (sandi tetap terisi)
+          const keepPwd = document.getElementById('usPwd').value; usReset(); document.getElementById('usPwd').value = keepPwd; usShow('usSuccess');
+        } else if (j.code === 'AUTH' || /sandi|password|ditolak|unauthor|salah/i.test(j.message || '')) {
+          try { sessionStorage.removeItem('sa_pwd'); } catch (e) {}
+          document.getElementById('usPwd').value = '';
+          document.getElementById('usErrorMsg').textContent = 'Sandi pengelola ditolak server. Periksa sandi lalu coba lagi.';
+          usShow('usError');
+        } else {
+          document.getElementById('usErrorMsg').textContent = j.message || 'Penyimpanan gagal. Coba lagi.';
+          usShow('usError');
+        }
+      } catch (err) {
+        document.getElementById('usErrorMsg').textContent = (err.message && !/fetch/i.test(err.message)) ? err.message : 'Tidak dapat terhubung ke server. Periksa internet Anda.';
+        usShow('usError');
+      }
+    }
 
     // ===== Reset password siswa (guru) =====
     let rpwList = [], rpwTarget = null;
@@ -3399,6 +3840,184 @@
       if (res && res.success) { delete nilaiDraft[nis]; loadNilaiGrid(); } else if (!(res && res.expired)) Popup.error(res ? res.message : 'Gagal menghapus');
     }
 
+    // ==================== KELOLA NILAI (guru): ubah nilai & isi yang belum terisi ====================
+    // Menyimpan lewat saveNilaiBatch di server: yang ditulis HANYA baris yang benar-benar berubah (tanggal siswa lain tidak ikut berubah).
+    let kn = { rombel: '', judul: '', rows: [], dirty: {}, filter: 'semua', q: '', busy: false };
+    const knEl = id => document.getElementById(id);
+    const knNum = v => { const s = String(v == null ? '' : v).trim().replace(',', '.'); if (s === '') return null; const n = Number(s); return isNaN(n) ? NaN : n; };
+    const knValid = v => { const n = knNum(v); return n !== null && !isNaN(n) && n >= 0 && n <= 100; };
+    const knRound = x => Math.round(x * 10) / 10;
+    function knIsDirty(row, d) {
+      const a = knNum(d.nilai), b = knNum(row.nilai);
+      const sameNilai = (a === null && b === null) || (a !== null && b !== null && !isNaN(a) && !isNaN(b) && Math.abs(a - b) < 1e-9);
+      return !(sameNilai && String(d.catatan).trim() === String(row.catatan).trim());
+    }
+
+    async function openKelolaNilaiView() {
+      if (!currentUser || currentUser.role !== 'admin') return;
+      showOnlyNilaiView('kelolaNilaiSection', 'menu-KELOLANILAI', 'Kelola Nilai');
+      window.scrollTo(0, 0);
+      try {
+        await swr('getSiswaList', {}, res => {
+          if (!res || !res.success) { if (!(res && res.expired)) Popup.error(res ? res.message : 'Gagal memuat siswa'); return; }
+          siswaAll = res.siswa;
+          const sel = knEl('knRombel'), cur = sel.value;
+          sel.innerHTML = '<option value="">Pilih rombel...</option>' + res.rombelList.map(r => `<option value="${escHtml(r)}">${escHtml(r)}</option>`).join('');
+          if (cur) sel.value = cur;
+          sel.dataset.prev = sel.value;
+        });
+      } catch (err) { Popup.error(err.message); }
+      await knLoadJudul(false, true);
+    }
+    async function knLoadJudul(fresh, thenRows) {
+      const sel = knEl('knJudul'), cur = kn.judul;
+      const res = await callApi('getJudulNilai', fresh ? { fresh: true } : {});
+      if (!res || !res.success) { if (!(res && res.expired)) Popup.error(res ? res.message : 'Gagal memuat daftar penilaian'); return; }
+      const list = res.data || [];
+      sel.innerHTML = '<option value="">' + (list.length ? 'Pilih penilaian...' : 'Belum ada penilaian (buat dulu lewat Input Nilai Siswa)') + '</option>' +
+        list.map(j => `<option value="${escHtml(j.judul)}">${escHtml(j.judul)} · ${j.n} nilai</option>`).join('');
+      if (cur && list.some(j => j.judul === cur)) sel.value = cur;
+      sel.dataset.prev = sel.value;
+      if (thenRows) await knLoadRows(fresh);
+    }
+    async function knGuard() {
+      const n = Object.keys(kn.dirty).length;
+      if (!n) return true;
+      return await Popup.confirm({ type: 'warning', title: 'Buang Perubahan?', text: n + ' perubahan yang belum disimpan akan hilang.', confirmText: 'Ya, Buang' });
+    }
+    async function knOnPick(which) {
+      const sel = knEl(which === 'rombel' ? 'knRombel' : 'knJudul');
+      if (!(await knGuard())) { sel.value = sel.dataset.prev || ''; return; }
+      sel.dataset.prev = sel.value;
+      kn.dirty = {}; kn.filter = 'semua'; kn.q = ''; knEl('knSearch').value = '';
+      knLoadRows(false);
+    }
+    async function knRefresh() {
+      if (!(await knGuard())) return;
+      kn.dirty = {};
+      await knLoadJudul(true, true);
+    }
+    async function knLoadRows(fresh) {
+      kn.rombel = knEl('knRombel').value; kn.judul = knEl('knJudul').value;
+      if (!kn.rombel || !kn.judul) { kn.rows = []; knRender(); return; }
+      knEl('knEmpty').classList.remove('d-none'); knEl('knEmpty').innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memuat...'; knEl('knTools').classList.add('d-none');
+      const res = await callApi('getNilaiAdmin', Object.assign({ rombel: kn.rombel }, fresh ? { fresh: true } : {}));
+      if (!res || !res.success) { if (!(res && res.expired)) Popup.error(res ? res.message : 'Gagal memuat nilai'); return; }
+      if (res.sheetUrl) { const a = knEl('knSheetLink'); a.href = res.sheetUrl; a.classList.remove('d-none'); }
+      const key = kn.judul.toLowerCase(), rec = {};
+      (res.data || []).forEach(n => { if (String(n.judul).toLowerCase() === key) rec[n.nis] = n; });
+      kn.rows = siswaAll.filter(s => s.rombel === kn.rombel).map(s => {
+        const r = rec[s.id];
+        return { nis: s.id, nama: s.nama, ada: !!r, nilai: r ? String(r.nilai) : '', catatan: r ? (r.catatan || '') : '', tanggal: r ? (r.tanggal || '') : '', penilai: r ? (r.penilai || '') : '' };
+      });
+      Object.keys(kn.dirty).forEach(nis => { const r = kn.rows.find(x => x.nis === nis); if (!r || !knIsDirty(r, kn.dirty[nis])) delete kn.dirty[nis]; });
+      knRender();
+    }
+    function knRowHtml(r, no) {
+      const d = kn.dirty[r.nis], nilai = d ? d.nilai : r.nilai, catatan = d ? d.catatan : r.catatan, nis = escHtml(r.nis);
+      const tgl = r.ada ? `<div class="small">${escHtml(r.tanggal)}</div><div class="text-muted" style="font-size:.7rem">${escHtml(r.penilai)}</div>` : '<span class="text-muted small">-</span>';
+      const status = r.ada ? '<span class="badge bg-success">Tersimpan</span>' : '<span class="badge bg-secondary">Belum dinilai</span>';
+      return `<tr data-nis="${nis}" class="${d ? 'kn-dirty' : ''}">
+        <td>${no}</td><td class="fw-semibold">${escHtml(r.nama)}<div class="mt-1">${status}</div></td><td class="small text-muted">${nis}</td>
+        <td><input type="number" min="0" max="100" step="any" class="form-control form-control-sm kn-nilai${d && d.nilai !== '' && !knValid(d.nilai) ? ' is-invalid' : ''}" value="${escHtml(nilai)}" oninput="knInput('${nis}')" onkeydown="knKey(event)" aria-label="Nilai ${escHtml(r.nama)}"></td>
+        <td><input type="text" class="form-control form-control-sm kn-catatan" value="${escHtml(catatan)}" oninput="knInput('${nis}')" aria-label="Catatan ${escHtml(r.nama)}"></td>
+        <td>${tgl}</td>
+        <td class="text-nowrap"><button type="button" class="btn btn-sm btn-primary kn-save${d ? '' : ' d-none'}" onclick="knSaveRow('${nis}')" title="Simpan baris ini"><i class="fa-solid fa-floppy-disk"></i></button>${r.ada ? ` <button type="button" class="btn-admin-action btn-admin-delete" title="Hapus nilai" onclick="knDelete('${nis}')"><i class="fa-solid fa-trash"></i></button>` : ''}</td>
+      </tr>`;
+    }
+    function knRender() {
+      const tools = knEl('knTools'), empty = knEl('knEmpty');
+      if (!kn.rombel || !kn.judul) {
+        tools.classList.add('d-none'); empty.classList.remove('d-none');
+        empty.textContent = 'Pilih rombel dan penilaian untuk menampilkan daftar siswa...';
+        return;
+      }
+      empty.classList.add('d-none'); tools.classList.remove('d-none');
+      const rows = kn.rows, saved = rows.filter(r => r.ada), vals = saved.map(r => Number(r.nilai)).filter(v => !isNaN(v));
+      knEl('knInfo').innerHTML = `Sudah dinilai <b>${saved.length}</b> dari <b>${rows.length}</b> siswa` +
+        (vals.length ? ` &bull; Rata-rata <b>${knRound(vals.reduce((a, b) => a + b, 0) / vals.length)}</b> &bull; Tertinggi <b>${Math.max(...vals)}</b> &bull; Terendah <b>${Math.min(...vals)}</b>` : '');
+      const fb = (key, label, n, cls) => `<button type="button" class="btn btn-sm ${kn.filter === key ? 'btn-' + cls : 'btn-outline-' + cls}" onclick="knSetFilter('${key}')">${label} (${n})</button>`;
+      knEl('knFilter').innerHTML = fb('semua', 'Semua', rows.length, 'primary') + fb('belum', 'Belum Dinilai', rows.length - saved.length, 'danger') + fb('sudah', 'Sudah Dinilai', saved.length, 'success');
+      const q = kn.q.trim().toLowerCase();
+      const shown = rows.filter(r => (kn.filter === 'belum' ? !r.ada : kn.filter === 'sudah' ? r.ada : true) && (!q || r.nama.toLowerCase().includes(q) || r.nis.includes(q)));
+      knEl('knBody').innerHTML = rows.length
+        ? (shown.length ? shown.map((r, i) => knRowHtml(r, i + 1)).join('') : '<tr><td colspan="7" class="text-center text-muted py-3">Tidak ada siswa pada filter ini.</td></tr>')
+        : '<tr><td colspan="7" class="text-center text-muted py-3">Tidak ada siswa di rombel ini.</td></tr>';
+      knUpdateUi();
+    }
+    function knUpdateUi() {
+      const n = Object.keys(kn.dirty).length, belum = kn.rows.filter(r => !r.ada && !kn.dirty[r.nis]).length;
+      knEl('knSaveAll').disabled = !n || kn.busy; knEl('knSaveAllN').textContent = n;
+      knEl('knBulk').classList.toggle('d-none', !belum); knEl('knBulkN').textContent = belum;
+    }
+    function knSetFilter(f) { kn.filter = f; knRender(); }
+    function knSetSearch(v) { kn.q = v; knRender(); }
+    function knInput(nis) {
+      const tr = knEl('knBody').querySelector(`tr[data-nis="${CSS.escape(nis)}"]`), r = kn.rows.find(x => x.nis === nis);
+      if (!tr || !r) return;
+      const d = { nilai: tr.querySelector('.kn-nilai').value, catatan: tr.querySelector('.kn-catatan').value };
+      if (knIsDirty(r, d)) kn.dirty[nis] = d; else delete kn.dirty[nis];
+      tr.classList.toggle('kn-dirty', !!kn.dirty[nis]);
+      tr.querySelector('.kn-save').classList.toggle('d-none', !kn.dirty[nis]);
+      tr.querySelector('.kn-nilai').classList.toggle('is-invalid', d.nilai !== '' && !knValid(d.nilai));
+      knUpdateUi();
+    }
+    function knKey(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const ins = [...knEl('knBody').querySelectorAll('.kn-nilai')], i = ins.indexOf(e.target);
+      if (i >= 0 && ins[i + 1]) { ins[i + 1].focus(); ins[i + 1].select(); }
+    }
+    // Kirim ke server (hanya baris yang berubah ditulis di sisi server), lalu muat ulang data
+    async function knCommit(items) {
+      kn.busy = true; knUpdateUi();
+      try {
+        const res = await callApi('saveNilaiBatch', { judul: kn.judul, items });
+        if (res && res.success) {
+          Popup.toast(res.message);
+          items.forEach(it => { delete kn.dirty[it.nis]; });
+          await knLoadJudul(false, false);
+          await knLoadRows(false);
+        } else if (!(res && res.expired)) await Popup.error(res ? res.message : 'Gagal menyimpan.', 'Tidak Tersimpan');
+      } catch (err) { await Popup.error(err.message, 'Tidak Tersimpan'); }
+      kn.busy = false; knUpdateUi();
+    }
+    async function knSave(nisList) {
+      if (kn.busy || !nisList.length) return;
+      const items = [], bad = [];
+      nisList.forEach(nis => {
+        const d = kn.dirty[nis], r = kn.rows.find(x => x.nis === nis);
+        if (!d || !r) return;
+        if (!knValid(d.nilai)) { bad.push(r.nama); return; }
+        items.push({ nis, nilai: knNum(d.nilai), catatan: d.catatan.trim() });
+      });
+      if (bad.length) {
+        await Popup.warning('Nilai harus angka 0-100: ' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? ' dan ' + (bad.length - 5) + ' lainnya' : '') + '. Untuk menghapus nilai, klik ikon tempat sampah.', 'Nilai Belum Valid');
+        return;
+      }
+      if (items.length) await knCommit(items);
+    }
+    function knSaveRow(nis) { return knSave([nis]); }
+    function knSaveAll() { return knSave(Object.keys(kn.dirty)); }
+    async function knBulkFill() {
+      if (kn.busy) return;
+      const v = knEl('knBulkNilai').value;
+      if (!knValid(v)) { await Popup.warning('Isi nilai (0-100) yang akan diberikan.', 'Nilai Belum Valid'); return; }
+      const list = kn.rows.filter(r => !r.ada && !kn.dirty[r.nis]);
+      if (!list.length) { Popup.toast('Tidak ada siswa yang belum dinilai.'); return; }
+      if (!(await Popup.confirm({ type: 'warning', title: 'Isi Semua yang Belum Dinilai?', text: list.length + ' siswa yang belum dinilai akan diberi nilai ' + knNum(v) + ' untuk "' + kn.judul + '". Siswa yang sudah dinilai tidak berubah.', confirmText: 'Ya, Terapkan' }))) return;
+      await knCommit(list.map(r => ({ nis: r.nis, nilai: knNum(v), catatan: '' })));
+    }
+    async function knDelete(nis) {
+      const r = kn.rows.find(x => x.nis === nis); if (!r) return;
+      if (!(await Popup.confirm({ type: 'danger', title: 'Hapus Nilai?', text: 'Nilai ' + r.nama + ' untuk penilaian "' + kn.judul + '" akan dihapus.', confirmText: 'Ya, Hapus' }))) return;
+      try {
+        const res = await callApi('deleteNilai', { nis, judul: kn.judul });
+        if (res && res.success) { delete kn.dirty[nis]; Popup.toast('Nilai dihapus'); await knLoadJudul(false, false); await knLoadRows(false); }
+        else if (!(res && res.expired)) await Popup.error(res ? res.message : 'Gagal menghapus.', 'Tidak Terhapus');
+      } catch (err) { await Popup.error(err.message, 'Tidak Terhapus'); }
+    }
+
     // ==================== PENGUMUMAN / BROADCAST ====================
     function kelasLabel(k) { return k === 'SEMUA' ? 'SEMUA KELAS' : (k === 'KODING' ? 'EKSKUL KODING' : 'KELAS ' + k); }
     function seenKey() { return 'lms_pengumuman_seen_' + (currentUser ? currentUser.username : ''); }
@@ -3600,9 +4219,11 @@
       }
     }
     function rpStat(st) {
-      const c = { H: 0, I: 0, S: 0, A: 0, B: 0 }; let n = 0;
-      st.forEach(x => { if (x !== '-') { n++; c[x]++; } });
-      return Object.assign(c, { n: n, pct: n ? Math.round(c.H / n * 100) : null });
+      // Persen berbobot: bobot dikirim server (BOBOT_PRESENSI); cadangan bila belum ada: Hadir 100%, Sakit 50%, Izin 35%, Alpa/Belum 0%
+      const w = (rpData && rpData.bobot) || { H: 1, I: 0.35, S: 0.5, A: 0, B: 0 };
+      const c = { H: 0, I: 0, S: 0, A: 0, B: 0 }; let n = 0, skor = 0;
+      st.forEach(x => { if (x !== '-') { n++; c[x]++; skor += (w[x] || 0); } });
+      return Object.assign(c, { n: n, pct: n ? Math.round(skor / n * 100) : null });
     }
     function rpPctColor(p) { return p == null ? '#a0aec0' : (p >= 85 ? '#38a169' : (p >= 70 ? '#d69e2e' : '#e53e3e')); }
 
@@ -3645,6 +4266,7 @@
         <div class="d-flex flex-wrap gap-2 mb-2 small align-items-center">
           ${['H', 'I', 'S', 'A', 'B'].map(k => `<span>${rpChip(k)} ${{ H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa', B: 'Belum mengisi' }[k]} <b>${tot[k]}</b></span>`).join('<span class="text-muted">·</span>')}
         </div>
+        <div class="small text-muted mb-2">Nilai kehadiran: ${['H', 'S', 'I', 'A', 'B'].map(k => `${{ H: 'Hadir', S: 'Sakit', I: 'Izin', A: 'Alpa', B: 'Belum mengisi' }[k]} ${Math.round(((d.bobot || { H: 1, I: 0.35, S: 0.5, A: 0, B: 0 })[k] || 0) * 100)}%`).join(' · ')}. Persen = rata-rata nilai seluruh pertemuan.</div>
         ${d.terpotong ? `<div class="alert alert-warning py-2 small">Hanya <b>${d.sesi.length} pertemuan terbaru</b> yang ditampilkan dari total ${d.totalSesi}. Persempit rentang tanggal untuk melihat pertemuan lainnya.</div>` : ''}
         ${!d.sesi.length ? '<div class="alert alert-info py-2 small">Belum ada sesi presensi pada target / rentang tanggal ini.</div>' : `
         <div class="card card-item"><div class="card-body">
@@ -3659,6 +4281,7 @@
                 <option value="nama" ${rpSort === 'nama' ? 'selected' : ''}>Urut: Rombel & nama</option>
                 <option value="rendah" ${rpSort === 'rendah' ? 'selected' : ''}>Urut: Kehadiran terendah</option>
               </select>
+              <button type="button" class="btn btn-sm btn-outline-primary fw-bold" onclick="rpSalinPersen()"><i class="fa-regular fa-copy me-1"></i> Salin %</button>
               <button type="button" class="btn btn-sm btn-success fw-bold" onclick="rpUnduh()"><i class="fa-solid fa-file-arrow-down me-1"></i> Unduh CSV</button>
             </div>
           </div>
@@ -3678,7 +4301,7 @@
       const d = rpData, rows = rpRows(), box = document.getElementById('rpTableBox');
       if (!rows.length) { box.innerHTML = '<div class="text-muted text-center py-4 small">Tidak ada siswa yang cocok dengan pencarian.</div>'; return; }
       const pctCell = t => t.pct == null ? '<span class="text-muted">-</span>' :
-        `<div class="d-flex align-items-center gap-2 justify-content-center"><b style="color:${rpPctColor(t.pct)};min-width:38px">${t.pct}%</b><div class="rp-bar"><i style="width:${t.pct}%;background:${rpPctColor(t.pct)}"></i></div></div>`;
+        `<div class="d-flex align-items-center gap-2 justify-content-center"><b class="rp-pct" style="color:${rpPctColor(t.pct)};min-width:38px">${t.pct}</b><div class="rp-bar"><i style="width:${t.pct}%;background:${rpPctColor(t.pct)}"></i></div></div>`;
       let html;
       if (rpView === 'siswa') {
         html = `<div class="rp-scroll"><table class="rp-table"><thead><tr>
@@ -3694,18 +4317,29 @@
           `<th>H</th><th>I</th><th>S</th><th>A</th><th>%</th></tr></thead><tbody>` +
           rows.map(r => `<tr><td class="rp-left rp-sticky"><b>${escHtml(r.s.nama)}</b></td><td>${escHtml(r.s.rombel)}</td>` +
             r.s.st.map(c => `<td>${rpChip(c)}</td>`).join('') +
-            `<td>${r.t.H}</td><td>${r.t.I}</td><td>${r.t.S}</td><td>${r.t.A}</td><td><b style="color:${rpPctColor(r.t.pct)}">${r.t.pct == null ? '-' : r.t.pct + '%'}</b></td></tr>`).join('') +
+            `<td>${r.t.H}</td><td>${r.t.I}</td><td>${r.t.S}</td><td>${r.t.A}</td><td><b${r.t.pct == null ? '' : ' class="rp-pct"'} style="color:${rpPctColor(r.t.pct)}">${r.t.pct == null ? '-' : r.t.pct}</b></td></tr>`).join('') +
           '</tbody></table></div><div class="small text-muted mt-2">H = Hadir · I = Izin · S = Sakit · A = Alpa · B = Belum mengisi · · = bukan sesi untuk siswa ini</div>';
       }
       box.innerHTML = html;
     }
 
+    // Salin kolom persen saja (urutan sama dengan tabel), 1 angka per baris tanpa tanda %, siap ditempel ke Excel / Google Sheets sebagai nilai
+    async function rpSalinPersen() {
+      if (!rpData) return;
+      const rows = rpRows(), teks = rows.map(r => r.t.pct == null ? '' : String(r.t.pct)).join('\n');
+      try { await navigator.clipboard.writeText(teks); }
+      catch (e) {
+        const ta = document.createElement('textarea'); ta.value = teks; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove();
+      }
+      Popup.info('Kolom persen (' + rows.length + ' baris, angka tanpa tanda %) sudah disalin. Tempel dengan Ctrl+V.', 'Tersalin');
+    }
     function rpUnduh() {
       const d = rpData; if (!d) return;
       const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const head = ['NIS', 'Nama', 'Rombel'].concat(d.sesi.map(x => rpTglPanjang(x.tanggal) + ' - ' + x.judul), ['Hadir', 'Izin', 'Sakit', 'Alpa', 'Belum', 'Total Pertemuan', 'Persen Hadir']);
+      const head = ['NIS', 'Nama', 'Rombel'].concat(d.sesi.map(x => rpTglPanjang(x.tanggal) + ' - ' + x.judul), ['Hadir', 'Izin', 'Sakit', 'Alpa', 'Belum', 'Total Pertemuan', 'Persen Kehadiran (berbobot)']);
       const lines = [head.map(q).join(';')];
-      rpRows().forEach(r => lines.push([r.s.nis, r.s.nama, r.s.rombel].concat(r.s.st.map(c => c === '-' ? '' : c), [r.t.H, r.t.I, r.t.S, r.t.A, r.t.B, r.t.n, r.t.pct == null ? '' : r.t.pct + '%']).map(q).join(';')));
+      rpRows().forEach(r => lines.push([r.s.nis, r.s.nama, r.s.rombel].concat(r.s.st.map(c => c === '-' ? '' : c), [r.t.H, r.t.I, r.t.S, r.t.A, r.t.B, r.t.n, r.t.pct == null ? '' : r.t.pct]).map(q).join(';')));
       const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -3722,6 +4356,11 @@
       if (!src || !dst || !src.innerHTML || dst.dataset.synced === src.innerHTML.length + '') return;
       const cur = dst.value; dst.innerHTML = src.innerHTML; dst.dataset.synced = src.innerHTML.length + '';
       if (cur) dst.value = cur;
+    }
+    function bukaAbsenToggle() {
+      const b = document.getElementById('bukaAbsenBody'), open = b.classList.contains('d-none');
+      b.classList.toggle('d-none', !open);
+      document.getElementById('bukaAbsenChevron').className = 'fa-solid text-muted ' + (open ? 'fa-chevron-up' : 'fa-chevron-down');
     }
     function sesiListToggle() {
       const b = document.getElementById('sesiListBody'), open = b.classList.contains('d-none');
@@ -3752,6 +4391,7 @@
       try { await swr('getSiswaList', {}, res => { if (res && res.success) got = res; }); } catch (e) {}
       if (!got) { box.innerHTML = '<div class="text-danger small text-center py-3">Gagal memuat daftar siswa. Coba lagi.</div>'; return; }
       pcSiswa = got.siswa.filter(s => pcCocok(target, s));
+      if (target === 'KODING') pcSiswa.sort((a, b) => ((a.kdOrd == null ? 9999 : a.kdOrd) - (b.kdOrd == null ? 9999 : b.kdOrd)) || a.nama.localeCompare(b.nama));   // urutan khusus Ekskul Koding
       pcStatus = pcSiswa.map(() => 'Hadir');
       pcRender();
     }
@@ -3776,12 +4416,27 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" onclick="pcSemua('Alpa')">Semua Alpa</button>
           </div>
         </div>
+        <div class="input-group input-group-sm mb-2">
+          <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+          <input type="search" id="pcCari" class="form-control" placeholder="Cari nama siswa..." autocomplete="off" oninput="pcCariFilter()">
+        </div>
+        <div id="pcCariKosong" class="text-muted small text-center py-2 d-none">Siswa tidak ditemukan.</div>
         <div class="pc-list">${pcSiswa.map((s, i) => `
-          <div class="pc-row"><div class="pc-name">${escHtml(s.nama)}<small>${escHtml(s.rombel || s.kelas)} · ${escHtml(s.id)}</small></div>
+          <div class="pc-row" data-nama="${escHtml((s.nama + ' ' + (s.id || '')).toLowerCase())}"><div class="pc-name">${escHtml(s.nama)}<small>${escHtml(s.rombel || s.kelas)} · ${escHtml(s.id)}</small></div>
           <div class="pc-btns" id="pcb${i}">${pcBtnHtml(i)}</div></div>`).join('')}</div>
         <div class="small text-muted mt-2">H = Hadir · I = Izin · S = Sakit · A = Alpa. Hasil tersimpan sebagai sesi presensi biasa di daftar di bawah.</div>
         <button type="button" id="pcSave" class="btn btn-success fw-bold w-100 mt-2" onclick="pcSimpan()"><i class="fa-solid fa-floppy-disk me-1"></i> Simpan Presensi (${pcSiswa.length} siswa)</button>`;
       pcCounts();
+    }
+    function pcCariFilter() {
+      const q = (document.getElementById('pcCari').value || '').trim().toLowerCase();
+      let tampil = 0;
+      document.querySelectorAll('#pcList .pc-row').forEach(r => {
+        const cocok = !q || (r.dataset.nama || '').includes(q);
+        r.style.display = cocok ? '' : 'none';
+        if (cocok) tampil++;
+      });
+      document.getElementById('pcCariKosong').classList.toggle('d-none', tampil > 0);
     }
     function pcSet(i, st) { pcStatus[i] = st; document.getElementById('pcb' + i).innerHTML = pcBtnHtml(i); pcCounts(); }
     function pcSemua(st) { pcStatus = pcSiswa.map(() => st); pcSiswa.forEach((_, i) => { document.getElementById('pcb' + i).innerHTML = pcBtnHtml(i); }); pcCounts(); }
@@ -3840,13 +4495,17 @@
         else if (!(res && res.expired)) Popup.error(res ? res.message : 'Gagal menyimpan keterangan materi');
       } catch (err) { Popup.error('Gagal terhubung ke server: ' + err.message); }
     }
-    async function loadSesiAbsenAdmin() {
-      const tb = document.getElementById('absenSesiBody');
-      if (!swrPeek('getSesiAbsenAdmin', {})) tb.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Memuat...</td></tr>';
-      const render = res => {
-        if (!res || !res.success) { if (!(res && res.expired)) tb.innerHTML = `<tr><td colspan="6" class="text-danger text-center py-3">${escHtml(res ? res.message : 'Gagal memuat')}</td></tr>`; return; }
-      absenSesiCache = {}; res.data.forEach(s => absenSesiCache[s.id] = s);
-      tb.innerHTML = res.data.length ? res.data.map(s => `
+    // ===== Daftar sesi presensi: tampil bertahap + pencarian (semua sesi lama bisa dibuka) =====
+    const ABSEN_SESI_HALAMAN = 30;
+    let absenSesiAll = [], absenSesiShown = ABSEN_SESI_HALAMAN, absenSesiQ = '';
+    function absenSesiLebih() { absenSesiShown += ABSEN_SESI_HALAMAN; renderAbsenSesiTabel(); }
+    function renderAbsenSesiTabel() {
+      const tb = document.getElementById('absenSesiBody'); if (!tb) return;
+      const q = absenSesiQ.trim().toLowerCase();
+      const daftar = q ? absenSesiAll.filter(s => [s.judul, s.target, s.dibuat, s.materi].join(' ').toLowerCase().includes(q)) : absenSesiAll;
+      if (!daftar.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted">' + (q ? 'Tidak ada pertemuan yang cocok dengan pencarian.' : 'Belum ada sesi presensi.') + '</td></tr>'; return; }
+      const tampil = daftar.slice(0, absenSesiShown);
+      tb.innerHTML = tampil.map(s => `
         <tr><td class="fw-semibold">${escHtml(s.judul)}<div class="text-muted" style="font-size:.72rem">${escHtml(s.dibuat)}</div>
           <div class="small mt-1" style="max-width:280px;white-space:normal">${s.materi ? `<i class="fa-solid fa-book-open text-primary me-1"></i>${escHtml(s.materi)}` : '<span class="text-muted fst-italic">Belum ada keterangan materi</span>'}
             <button class="btn btn-sm btn-link p-0 ms-1 align-baseline" title="Ubah keterangan materi" onclick="ubahMateriAbsen('${escHtml(s.id)}')"><i class="fa-solid fa-pen-to-square"></i></button></div></td>
@@ -3857,8 +4516,18 @@
         <td>${s.buka ? `<span class="badge bg-success">Buka</span><div class="small text-muted">s.d. ${escHtml(s.tutup)}</div>` : '<span class="badge bg-secondary">Tutup</span>'}</td>
         <td class="text-center fw-bold">${s.hadir}</td>
         <td><button class="btn btn-sm btn-outline-primary py-0" onclick="showAbsenDetail('${escHtml(s.id)}')">Detail</button>
-            ${s.buka ? `<button class="btn btn-sm btn-outline-danger py-0" onclick="tutupAbsen('${escHtml(s.id)}')">Tutup</button>` : ''}</td></tr>`).join('')
-        : '<tr><td colspan="6" class="text-center py-3 text-muted">Belum ada sesi presensi.</td></tr>';
+            ${s.buka ? `<button class="btn btn-sm btn-outline-danger py-0" onclick="tutupAbsen('${escHtml(s.id)}')">Tutup</button>` : ''}</td></tr>`).join('') +
+        (daftar.length > tampil.length
+          ? `<tr><td colspan="6" class="text-center py-2"><button class="btn btn-sm btn-outline-secondary" onclick="absenSesiLebih()">Tampilkan ${Math.min(ABSEN_SESI_HALAMAN, daftar.length - tampil.length)} lagi <span class="text-muted">(sisa ${daftar.length - tampil.length} dari ${daftar.length})</span></button></td></tr>`
+          : `<tr><td colspan="6" class="text-center py-2 small text-muted">Menampilkan semua ${daftar.length} pertemuan${q ? ' yang cocok' : ''}.</td></tr>`);
+    }
+    async function loadSesiAbsenAdmin() {
+      const tb = document.getElementById('absenSesiBody');
+      if (!swrPeek('getSesiAbsenAdmin', {})) tb.innerHTML = '<tr><td colspan="6" class="text-center py-3 text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Memuat...</td></tr>';
+      const render = res => {
+        if (!res || !res.success) { if (!(res && res.expired)) tb.innerHTML = `<tr><td colspan="6" class="text-danger text-center py-3">${escHtml(res ? res.message : 'Gagal memuat')}</td></tr>`; return; }
+      absenSesiCache = {}; res.data.forEach(s => absenSesiCache[s.id] = s);
+      absenSesiAll = res.data; renderAbsenSesiTabel();
       };
       try { await swr('getSesiAbsenAdmin', {}, render); }
       catch (err) { tb.innerHTML = `<tr><td colspan="6" class="text-danger text-center py-3">${escHtml(err.message)}</td></tr>`; }
