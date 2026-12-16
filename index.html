@@ -1863,7 +1863,7 @@
     let sessionExpiredShown = false;
 
     // URL DEPLOYMENT GOOGLE APPS SCRIPT LMS ANDA
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZNmbMiqjRhfnpPs1tXzxVL-cBpKZzE4nfp9FrqGxCRRY1AxHzkzaoXDWu6x4g8x2X/exec";
+    const SCRIPT_URL = "https://api-lms-pkn.irfanqbms.workers.dev/";
 
     let currentUser = null;
     let currentClassView = 'ALL';
@@ -4040,25 +4040,27 @@
     }
 
     // ==================== ONLINE (PRESENCE) & POPUP PESAN BARU ====================
-    const PING_MS = 90000;           // kirim "saya online" tiap 90 detik (hanya saat tab terlihat)
-    let pingTimer = null, lastPv = null, popupBusy = false;
+    const PING_MS = 180000;           // kirim "saya online" tiap 90 detik (hanya saat tab terlihat)
+    let pingTimer = null, lastPv = null, popupBusy = false, lastServerPing = 0;
 
-    function startPresence() {
-      stopPresence();
-      doPing();
-      pingTimer = setInterval(() => { if (!document.hidden) doPing(); }, PING_MS);
-    }
-    function stopPresence() {
-      if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
-      lastPv = null;
-      const chip = document.getElementById('onlineChip'); if (chip) chip.classList.add('d-none');
-    }
-    async function doPing() {
-      if (!currentUser) return;
-      try {
-        const r = await callApi('ping', {});
-        if (!currentUser || !r || !r.success) return;
-        renderOnline(r.online);
+function startPresence() {
+  stopPresence();
+  doPing();
+  pingTimer = setInterval(() => { if (!document.hidden) doPing(); }, PING_MS);
+}
+function stopPresence() {
+  if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+  lastPv = null;
+  lastServerPing = 0;
+  const chip = document.getElementById('onlineChip'); if (chip) chip.classList.add('d-none');
+}
+async function doPing() {
+  if (!currentUser) return;
+  try {
+    const r = await callApi('ping', { lastPing: lastServerPing });
+    if (!currentUser || !r || !r.success) return;
+    if (r.serverPing) lastServerPing = r.serverPing;
+    renderOnline(r.online);
         // versi pengumuman berubah = ada pesan baru dari guru saat siswa sedang membuka LMS
         if (lastPv !== null && r.pv !== lastPv && currentUser.role !== 'admin') { refreshPengumumanBadge(); checkPengumumanPopup(); }
         lastPv = r.pv;
