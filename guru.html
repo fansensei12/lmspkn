@@ -2,8 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <link rel="preconnect" href="https://script.google.com">
-  <link rel="preconnect" href="https://script-google-com.googleusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://api-lms-pkn.irfanqbms.workers.dev" crossorigin>
   <title>LMS Pendidikan Pancasila SMPN 7 Banjarmasin</title>
   <link rel="icon" type="image/png" href="logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2089,7 +2088,7 @@
     let sessionExpiredShown = false;
 
     // URL DEPLOYMENT GOOGLE APPS SCRIPT LMS ANDA
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZNmbMiqjRhfnpPs1tXzxVL-cBpKZzE4nfp9FrqGxCRRY1AxHzkzaoXDWu6x4g8x2X/exec";
+    const SCRIPT_URL = "https://api-lms-pkn.irfanqbms.workers.dev";
 
     let currentUser = null;
     let currentClassView = 'ALL';
@@ -3495,7 +3494,7 @@
       const sec = document.getElementById('inputNilaiSection');
       if (!sec || sec.classList.contains('d-none') || !document.getElementById('inputNilaiRombel').value) return;
       loadPresensiNilai(true);
-    }, 30000);
+    }, 180000);
 
     // ==================== TEMPEL NILAI DARI EXCEL / SHEET / DATA LAIN ====================
     // Draf = nilai yang sudah diketik/ditempel tetapi belum disimpan. Disimpan agar tidak hilang saat tabel digambar ulang
@@ -4623,8 +4622,8 @@
     }
 
     // ==================== ONLINE (PRESENCE) & POPUP PESAN BARU ====================
-    const PING_MS = 90000;           // kirim "saya online" tiap 90 detik (hanya saat tab terlihat)
-    let pingTimer = null, lastPv = null, popupBusy = false;
+    const PING_MS = 180000;          // kirim "saya online" tiap 3 menit (hemat kuota D1 gratis, hanya saat tab terlihat)
+    let pingTimer = null, lastPv = null, popupBusy = false, lastServerPing = 0;
 
     function startPresence() {
       stopPresence();
@@ -4634,13 +4633,15 @@
     function stopPresence() {
       if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
       lastPv = null;
+      lastServerPing = 0;
       const chip = document.getElementById('onlineChip'); if (chip) chip.classList.add('d-none');
     }
     async function doPing() {
       if (!currentUser) return;
       try {
-        const r = await callApi('ping', {});
+        const r = await callApi('ping', { lastPing: lastServerPing });
         if (!currentUser || !r || !r.success) return;
+        if (r.serverPing) lastServerPing = r.serverPing;
         renderOnline(r.online);
         // versi pengumuman berubah = ada pesan baru dari guru saat siswa sedang membuka LMS
         if (lastPv !== null && r.pv !== lastPv && currentUser.role !== 'admin') { refreshPengumumanBadge(); checkPengumumanPopup(); }
